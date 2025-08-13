@@ -4,11 +4,11 @@ import (
 	"log"
 	"net/http"
 
-	_ "github.com/go-sql-driver/mysql"
 	"github.com/gorilla/mux"
 	"github.com/joho/godotenv"
 	"github.com/rs/cors"
 
+	"wishlist/models"
 	"wishlist/routes"
 )
 
@@ -18,6 +18,11 @@ func main() {
 	err := godotenv.Load(".env")
 	if err != nil {
 		log.Fatalf("Error loading the .env file.")
+	}
+
+	err = models.InitDB()
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	r := mux.NewRouter()
