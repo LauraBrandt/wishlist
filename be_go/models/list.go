@@ -10,8 +10,27 @@ type List struct {
 }
 
 func GetLists() ([]List, error) {
-	// TODO
-	var lists []List
+	rows, err := database.Query("SELECT id, name, owner_id, owner_can_view FROM lists")
+
+	if err != nil {
+		panic(err.Error())
+	}
+	defer rows.Close()
+
+	var lists = make([]List, 0)
+	for rows.Next() {
+		var list List
+		err = rows.Scan(&list.ID, &list.Name, &list.OwnerId, &list.OwnerCanView)
+		if err != nil {
+			return nil, err
+		}
+		lists = append(lists, list)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
 	return lists, nil
 }
 

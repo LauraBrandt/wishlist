@@ -40,8 +40,5 @@ func WriteResponse(w http.ResponseWriter, obj any) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	err = json.NewEncoder(w).Encode(res)
-	if err != nil {
-		http.Error(w, "Error writing response", http.StatusInternalServerError)
-	}
+	w.Write(res)
 }
