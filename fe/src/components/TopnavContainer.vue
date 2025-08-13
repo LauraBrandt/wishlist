@@ -5,7 +5,7 @@ import { useAuthStore } from '../stores/auth'
 import { useListStore } from '../stores/list'
 import BaseButton from '../elements/BaseButton.vue'
 import BaseModal from '../elements/BaseModal.vue'
-import CreateUpdateListModal from './CreateUpdateListModal.vue';
+import CreateUpdateListModal from './CreateUpdateListModal.vue'
 
 const authStore = useAuthStore()
 const { firebaseUser } = storeToRefs(authStore)

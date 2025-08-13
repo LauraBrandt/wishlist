@@ -57,7 +57,7 @@ const invalid = computed(() => !name.value)
 
 async function saveList() {
   const url = `/lists${props.list ? `/${props.list.id}` : ''}`
-  const listToSave = { name: name.value, owner_can_view: ownerCanView.value }
+  const listToSave = { name: name.value, owner_id: firebaseUser.value.uid, owner_can_view: ownerCanView.value }
   const result = await api.post(url, listToSave)
   if (!result.error) {
     fetchLists()

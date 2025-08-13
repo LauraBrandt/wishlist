@@ -34,10 +34,26 @@ func GetLists() ([]List, error) {
 	return lists, nil
 }
 
-func CreateLists(lists []*List) ([]List, error) {
-	// TODO
-	newLists := make([]List, len(lists))
-	return newLists, nil
+func CreateList(list *List) (*List, error) {
+	result, err := database.Exec(
+		"INSERT INTO lists (name, owner_id, owner_can_view) VALUES (?, ?, ?)",
+		list.Name,
+		list.OwnerId,
+		list.OwnerCanView,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	lastInsertID, err := result.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
+
+	list.ID = int(lastInsertID)
+
+	return list, nil
 }
 
 func UpdateList(listID int, updatedList *List) List {

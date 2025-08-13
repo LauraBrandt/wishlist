@@ -6,7 +6,7 @@ import { useAuthStore } from '../stores/auth'
 import AllItems from './AllItems.vue'
 import AllNotes from './AllNotes.vue'
 import BaseButton from '../elements/BaseButton.vue'
-import CreateUpdateListModal from './CreateUpdateListModal.vue';
+import CreateUpdateListModal from './CreateUpdateListModal.vue'
 
 const listStore = useListStore()
 const { selectedList } = storeToRefs(listStore)
