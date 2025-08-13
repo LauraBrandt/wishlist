@@ -62,6 +62,10 @@ func UpdateList(listID int, updatedList *List) List {
 }
 
 func DeleteList(listID int) error {
-	// TODO
+	_, err := database.Exec("DELETE FROM lists WHERE id=?", listID)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
