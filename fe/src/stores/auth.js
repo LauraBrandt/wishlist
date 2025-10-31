@@ -131,7 +131,7 @@ export const useAuthStore = defineStore('auth', () => {
       setFirebaseUserFromCurrentUser()
     }).catch(err => {
       console.log('Error setting display name to', name, '-', err)
-    });
+    })
   }
 
   function sendPasswordReset({ email }) {

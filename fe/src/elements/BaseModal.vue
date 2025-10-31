@@ -34,36 +34,38 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    v-show="active"
-    class="modal is-active"
-    tabindex="-1"
-    role="dialog"
-    :aria-label="ariaLabel"
-    aria-modal
-  >
+  <Teleport to=".home-wrapper">
     <div
-      class="modal-background"
-      @click="close"
-    />
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title" v-if="title">{{ title }}</p>
-        <button
-          type="button"
-          class="modal-close"
-          aria-label="close"
-          @click="close"
-        />
-      </header>
-      <section class="modal-card-body">
-        <slot />
-      </section>
-      <footer class="modal-card-foot">
-        <slot name="footer" />
-      </footer>
+      v-show="active"
+      class="modal is-active"
+      tabindex="-1"
+      role="dialog"
+      :aria-label="ariaLabel"
+      aria-modal
+    >
+      <div
+        class="modal-background"
+        @click="close"
+      />
+      <div class="modal-card">
+        <header class="modal-card-head">
+          <p class="modal-card-title" v-if="title">{{ title }}</p>
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="close"
+            @click="close"
+          />
+        </header>
+        <section class="modal-card-body">
+          <slot />
+        </section>
+        <footer class="modal-card-foot">
+          <slot name="footer" />
+        </footer>
+      </div>
     </div>
-  </div>
+  </Teleport>
 </template>
 
 <style scoped>

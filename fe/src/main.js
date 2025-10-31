@@ -1,11 +1,11 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import VueFroala from 'vue-froala-wysiwyg'
-import { initializeApp } from "firebase/app";
+import { initializeApp } from 'firebase/app'
 
 import App from './App.vue'
 import router from './router'
-import * as firebaseConfig from "./firebase.json"
+import * as firebaseConfig from './firebase.json'
 
 import './styles/main.css'
 import 'froala-editor/js/plugins.pkgd.min.js'
@@ -17,7 +17,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faBars, faPencil, faXmark, faCaretDown } from '@fortawesome/free-solid-svg-icons'
 library.add(faCaretDown, faBars, faPencil, faXmark)
 
-initializeApp(firebaseConfig);
+initializeApp(firebaseConfig)
 const app = createApp(App)
 app.use(createPinia())
 app.use(router)
