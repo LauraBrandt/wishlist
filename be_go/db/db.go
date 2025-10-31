@@ -1,4 +1,4 @@
-package models
+package db
 
 import (
 	"database/sql"
@@ -7,7 +7,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 )
 
-var database *sql.DB
+var Database *sql.DB
 
 const DB_HOST_KEY = "DB_HOST"
 const DB_PORT_KEY = "DB_PORT"
@@ -27,12 +27,12 @@ func GetDSN() string {
 
 func InitDB() error {
 	var err error
-	database, err = sql.Open("mysql", GetDSN())
+	Database, err = sql.Open("mysql", GetDSN())
 	if err != nil {
 		return err
 	}
 
-	err = database.Ping()
+	err = Database.Ping()
 	if err != nil {
 		return err
 	}

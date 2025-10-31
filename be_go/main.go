@@ -8,19 +8,20 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/rs/cors"
 
-	"wishlist/models"
+	"wishlist/db"
 	"wishlist/routes"
 )
 
 const SERVER_PORT string = ":3001"
 
+// go run .
 func main() {
 	err := godotenv.Load(".env")
 	if err != nil {
 		log.Fatalf("Error loading the .env file.")
 	}
 
-	err = models.InitDB()
+	err = db.InitDB()
 	if err != nil {
 		log.Fatal(err)
 	}

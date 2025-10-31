@@ -1,5 +1,9 @@
 package models
 
+import (
+	"wishlist/db"
+)
+
 type List struct {
 	ID           int     `json:"id"`
 	Name         string  `json:"name"`
@@ -10,7 +14,7 @@ type List struct {
 }
 
 func GetLists() ([]List, error) {
-	rows, err := database.Query("SELECT id, name, owner_id, owner_can_view FROM lists")
+	rows, err := db.Database.Query("SELECT id, name, owner_id, owner_can_view FROM lists")
 
 	if err != nil {
 		panic(err.Error())
@@ -35,7 +39,7 @@ func GetLists() ([]List, error) {
 }
 
 func CreateList(list *List) (*List, error) {
-	result, err := database.Exec(
+	result, err := db.Database.Exec(
 		"INSERT INTO lists (name, owner_id, owner_can_view) VALUES (?, ?, ?)",
 		list.Name,
 		list.OwnerId,
@@ -62,7 +66,7 @@ func UpdateList(listID int, updatedList *List) List {
 }
 
 func DeleteList(listID int) error {
-	_, err := database.Exec("DELETE FROM lists WHERE id=?", listID)
+	_, err := db.Database.Exec("DELETE FROM lists WHERE id=?", listID)
 	if err != nil {
 		return err
 	}
