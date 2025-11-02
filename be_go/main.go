@@ -8,6 +8,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/rs/cors"
 
+	"wishlist/auth"
 	"wishlist/db"
 	"wishlist/routes"
 )
@@ -22,6 +23,11 @@ func main() {
 	}
 
 	err = db.InitDB()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	err = auth.InitAuth()
 	if err != nil {
 		log.Fatal(err)
 	}

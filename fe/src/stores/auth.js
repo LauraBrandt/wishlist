@@ -173,7 +173,7 @@ export const useAuthStore = defineStore('auth', () => {
     const token = await auth.currentUser.getIdToken()
     return {
       headers: {
-        Authorization: `Bearer ${token}`,
+        'Firebase-Token': token,
       }
     }
   }

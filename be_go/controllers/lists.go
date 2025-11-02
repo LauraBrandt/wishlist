@@ -3,6 +3,7 @@ package controllers
 import (
 	"net/http"
 
+	"wishlist/auth"
 	"wishlist/models"
 	"wishlist/utils"
 )
@@ -56,6 +57,17 @@ func DeleteList(w http.ResponseWriter, r *http.Request) {
 	ID, err := utils.GetID(w, r)
 	if err != nil {
 		http.Error(w, "Invalid ID", http.StatusBadRequest)
+		return
+	}
+
+	list, err := models.GetList(ID)
+	if err != nil {
+		http.Error(w, "List not found", http.StatusBadRequest)
+		return
+	}
+
+	if !auth.IsAuthorizedUser(w, r, list.OwnerId) {
+		http.Error(w, "Not authorized", http.StatusUnauthorized)
 		return
 	}
 

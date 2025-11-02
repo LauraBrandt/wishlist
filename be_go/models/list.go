@@ -38,6 +38,16 @@ func GetLists() ([]List, error) {
 	return lists, nil
 }
 
+func GetList(id int) (List, error) {
+	var list List
+	row := db.Database.QueryRow("SELECT * FROM lists where id = ?", id)
+	err := row.Scan(&list.ID, &list.Name, &list.OwnerId, &list.OwnerCanView)
+	if err != nil {
+		return list, err
+	}
+	return list, nil
+}
+
 func CreateList(list *List) (*List, error) {
 	result, err := db.Database.Exec(
 		"INSERT INTO lists (name, owner_id, owner_can_view) VALUES (?, ?, ?)",
