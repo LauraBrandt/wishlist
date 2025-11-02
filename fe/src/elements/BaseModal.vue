@@ -34,7 +34,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Teleport to=".home-wrapper">
+  <Teleport to="body">
     <div
       v-show="active"
       class="modal is-active"
