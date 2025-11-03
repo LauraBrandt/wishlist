@@ -40,7 +40,7 @@ func GetLists() ([]List, error) {
 
 func GetList(id int) (List, error) {
 	var list List
-	row := db.Database.QueryRow("SELECT * FROM lists where id = ?", id)
+	row := db.Database.QueryRow("SELECT id, name, owner_id, owner_can_view FROM lists where id = ?", id)
 	err := row.Scan(&list.ID, &list.Name, &list.OwnerId, &list.OwnerCanView)
 	if err != nil {
 		return list, err
@@ -70,9 +70,13 @@ func CreateList(list *List) (*List, error) {
 	return list, nil
 }
 
-func UpdateList(listID int, updatedList *List) List {
-	// TODO
-	return List{}
+func UpdateList(listID int, updatedList *List) error {
+	_, err := db.Database.Exec("UPDATE lists SET name = ?, owner_can_view = ? WHERE id=?", updatedList.Name, updatedList.OwnerCanView, listID)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func DeleteList(listID int) error {

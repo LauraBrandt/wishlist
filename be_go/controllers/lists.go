@@ -3,7 +3,6 @@ package controllers
 import (
 	"net/http"
 
-	"wishlist/auth"
 	"wishlist/models"
 	"wishlist/utils"
 )
@@ -18,7 +17,7 @@ func GetLists(w http.ResponseWriter, r *http.Request) {
 	utils.WriteResponse(w, lists)
 }
 
-func PostList(w http.ResponseWriter, r *http.Request) {
+func CreateList(w http.ResponseWriter, r *http.Request) {
 	var list = &models.List{}
 	err := utils.ParseBody(r, list)
 	if err != nil {
@@ -48,9 +47,13 @@ func UpdateList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	updatedList := models.UpdateList(ID, list)
+	err = models.UpdateList(ID, list)
+	if err != nil {
+		http.Error(w, "Error updating list", http.StatusInternalServerError)
+		return
+	}
 
-	utils.WriteResponse(w, updatedList)
+	utils.WriteResponse(w, list)
 }
 
 func DeleteList(w http.ResponseWriter, r *http.Request) {
