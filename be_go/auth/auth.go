@@ -3,20 +3,29 @@ package auth
 import (
 	"context"
 	"net/http"
+	"wishlist/models"
+	"wishlist/utils"
 
 	firebase "firebase.google.com/go/v4"
 	"firebase.google.com/go/v4/auth"
 	"google.golang.org/api/option"
 )
 
-var Client *auth.Client
+var client *auth.Client
+
+type contextKey int
+
+const (
+	userIDContextKey contextKey = iota
+	listContextKey   contextKey = iota
+)
 
 func InitAuth() error {
 	app, err := firebase.NewApp(context.Background(), nil, option.WithCredentialsFile("firebase_keys.json"))
 	if err != nil {
 		return err
 	}
-	Client, err = app.Auth(context.Background())
+	client, err = app.Auth(context.Background())
 	if err != nil {
 		return err
 	}
@@ -24,19 +33,44 @@ func InitAuth() error {
 	return nil
 }
 
-func GetFirebaseUserId(w http.ResponseWriter, r *http.Request) string {
-	accessKey := r.Header.Get("Firebase-Token")
+func RequireUser(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		accessKey := r.Header.Get("Firebase-Token")
 
-	authToken, err := Client.VerifyIDToken(context.Background(), accessKey)
-	if err != nil {
-		http.Error(w, "Not authorized", http.StatusUnauthorized)
-		return ""
-	}
+		authToken, err := client.VerifyIDToken(context.Background(), accessKey)
+		if err != nil || authToken == nil {
+			http.Error(w, "Not authorized", http.StatusUnauthorized)
+			return
+		}
 
-	return authToken.UID
+		r = r.WithContext(context.WithValue(r.Context(), userIDContextKey, authToken.UID))
+
+		next.ServeHTTP(w, r)
+	})
 }
 
-func IsAuthorizedUser(w http.ResponseWriter, r *http.Request, userID string) bool {
-	firebaseUserID := GetFirebaseUserId(w, r)
-	return firebaseUserID == userID
+func RequireUserAccessToList(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ID, err := utils.GetID(w, r)
+		if err != nil {
+			http.Error(w, "Invalid List ID", http.StatusBadRequest)
+			return
+		}
+
+		list, err := models.GetList(ID)
+		if err != nil {
+			http.Error(w, "List not found", http.StatusBadRequest)
+			return
+		}
+
+		authUID := r.Context().Value(userIDContextKey)
+		if authUID != list.OwnerId {
+			http.Error(w, "Not authorized", http.StatusUnauthorized)
+			return
+		}
+
+		r = r.WithContext(context.WithValue(r.Context(), listContextKey, list))
+
+		next.ServeHTTP(w, r)
+	})
 }

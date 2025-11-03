@@ -27,7 +27,7 @@ export const useListStore = defineStore('list', () => {
   }
 
   async function fetchLists() {
-    const result = await api.get('/lists')
+    const result = await api.get('/lists/')
     if (!result.error) {
       setLists(result.data)
     }

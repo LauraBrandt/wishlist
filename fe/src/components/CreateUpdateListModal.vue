@@ -56,7 +56,7 @@ watch(modalActive, () => {
 const invalid = computed(() => !name.value)
 
 async function saveList() {
-  const url = `/lists${props.list ? `/${props.list.id}` : ''}`
+  const url = `/lists${props.list ? `/${props.list.id}` : ''}/`
   const listToSave = { name: name.value, owner_id: firebaseUser.value.uid, owner_can_view: ownerCanView.value }
   const result = await api.post(url, listToSave)
   if (!result.error) {
@@ -71,7 +71,7 @@ function confirmDelete() {
 }
 
 async function deleteList() {
-  const url = `/lists/${props.list.id}`
+  const url = `/lists/${props.list.id}/`
   const result = await api.delete(url)
   if (!result.error) {
     fetchLists()

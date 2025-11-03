@@ -60,17 +60,6 @@ func DeleteList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	list, err := models.GetList(ID)
-	if err != nil {
-		http.Error(w, "List not found", http.StatusBadRequest)
-		return
-	}
-
-	if !auth.IsAuthorizedUser(w, r, list.OwnerId) {
-		http.Error(w, "Not authorized", http.StatusUnauthorized)
-		return
-	}
-
 	err = models.DeleteList(ID)
 	if err != nil {
 		http.Error(w, "Error deleting list", http.StatusInternalServerError)
