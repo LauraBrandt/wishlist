@@ -1,6 +1,8 @@
 package routes
 
 import (
+	"net/http"
+
 	"github.com/gorilla/mux"
 
 	"wishlist/auth"
@@ -9,11 +11,14 @@ import (
 
 var RegisterListRoutes = func(r *mux.Router) {
 	r.Use(auth.RequireUser)
-	listsRouter := r.PathPrefix("/lists").Subrouter()
-	listsRouter.HandleFunc("/", controllers.GetLists).Methods("GET")
-	listsRouter.HandleFunc("/", controllers.CreateList).Methods("POST")
-	listRouter := listsRouter.PathPrefix("/{id:[0-9]+}").Subrouter()
-	listRouter.Use(auth.RequireUserAccessToList)
-	listRouter.HandleFunc("/", controllers.UpdateList).Methods("POST")
-	listRouter.HandleFunc("/", controllers.DeleteList).Methods("DELETE")
+	r.HandleFunc("/lists", controllers.GetLists).Methods("GET")
+	r.HandleFunc("/lists", controllers.CreateList).Methods("POST")
+
+	r.Handle("/lists/{list_id:[0-9]+}", auth.RequireUserAccessToList(http.HandlerFunc(controllers.UpdateList))).Methods("POST")
+	r.Handle("/lists/{list_id:[0-9]+}", auth.RequireUserAccessToList(http.HandlerFunc(controllers.DeleteList))).Methods("DELETE")
+
+	r.Handle("/lists/{list_id:[0-9]+}/items", auth.RequireUserAccessToList(http.HandlerFunc(controllers.CreateItems))).Methods("POST")
+	r.Handle("/lists/{list_id:[0-9]+}/items/{item_id:[0-9]+}", auth.RequireUserAccessToList(http.HandlerFunc(controllers.UpdateItem))).Methods("POST")
+	r.Handle("/lists/{list_id:[0-9]+}/items/{item_id:[0-9]+}", auth.RequireUserAccessToList(http.HandlerFunc(controllers.DeleteItem))).Methods("DELETE")
+	r.Handle("/lists/{list_id:[0-9]+}/items/{item_id:[0-9]+}/is_bought", auth.RequireStatusAccessToList(http.HandlerFunc(controllers.UpdateItemIsBought))).Methods("POST")
 }

@@ -9,6 +9,9 @@ import (
 	"github.com/gorilla/mux"
 )
 
+var listIDKey = "list_id"
+var itemIDKey = "item_id"
+
 func ParseBody(r *http.Request, obj any) error {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
@@ -22,9 +25,17 @@ func ParseBody(r *http.Request, obj any) error {
 	return nil
 }
 
-func GetID(w http.ResponseWriter, r *http.Request) (int, error) {
+func GetListID(w http.ResponseWriter, r *http.Request) (int, error) {
+	return GetID(w, r, listIDKey)
+}
+
+func GetItemID(w http.ResponseWriter, r *http.Request) (int, error) {
+	return GetID(w, r, itemIDKey)
+}
+
+func GetID(w http.ResponseWriter, r *http.Request, key string) (int, error) {
 	vars := mux.Vars(r)
-	idStr := vars["id"]
+	idStr := vars[key]
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
 		return -1, err

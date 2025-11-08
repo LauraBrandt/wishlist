@@ -7,7 +7,7 @@ import (
 type List struct {
 	ID           int     `json:"id"`
 	Name         string  `json:"name"`
-	OwnerId      string  `json:"owner_id"`
+	OwnerID      string  `json:"owner_id"`
 	OwnerCanView bool    `json:"owner_can_view"`
 	Items        []*Item `json:"items"`
 	Notes        []*Note `json:"notes"`
@@ -24,7 +24,7 @@ func GetLists() ([]List, error) {
 	var lists = make([]List, 0)
 	for rows.Next() {
 		var list List
-		err = rows.Scan(&list.ID, &list.Name, &list.OwnerId, &list.OwnerCanView)
+		err = rows.Scan(&list.ID, &list.Name, &list.OwnerID, &list.OwnerCanView)
 		if err != nil {
 			return nil, err
 		}
@@ -41,7 +41,7 @@ func GetLists() ([]List, error) {
 func GetList(id int) (List, error) {
 	var list List
 	row := db.Database.QueryRow("SELECT id, name, owner_id, owner_can_view FROM lists where id = ?", id)
-	err := row.Scan(&list.ID, &list.Name, &list.OwnerId, &list.OwnerCanView)
+	err := row.Scan(&list.ID, &list.Name, &list.OwnerID, &list.OwnerCanView)
 	if err != nil {
 		return list, err
 	}
@@ -52,7 +52,7 @@ func CreateList(list *List) (*List, error) {
 	result, err := db.Database.Exec(
 		"INSERT INTO lists (name, owner_id, owner_can_view) VALUES (?, ?, ?)",
 		list.Name,
-		list.OwnerId,
+		list.OwnerID,
 		list.OwnerCanView,
 	)
 

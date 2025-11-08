@@ -27,14 +27,14 @@ func CreateList(w http.ResponseWriter, r *http.Request) {
 
 	newList, err := models.CreateList(list)
 	if err != nil {
-		http.Error(w, "Error creating lists", http.StatusInternalServerError)
+		http.Error(w, "Error creating list", http.StatusInternalServerError)
 	}
 
 	utils.WriteResponse(w, newList)
 }
 
 func UpdateList(w http.ResponseWriter, r *http.Request) {
-	ID, err := utils.GetID(w, r)
+	listID, err := utils.GetListID(w, r)
 	if err != nil {
 		http.Error(w, "Invalid ID", http.StatusBadRequest)
 		return
@@ -47,7 +47,7 @@ func UpdateList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = models.UpdateList(ID, list)
+	err = models.UpdateList(listID, list)
 	if err != nil {
 		http.Error(w, "Error updating list", http.StatusInternalServerError)
 		return
@@ -57,16 +57,16 @@ func UpdateList(w http.ResponseWriter, r *http.Request) {
 }
 
 func DeleteList(w http.ResponseWriter, r *http.Request) {
-	ID, err := utils.GetID(w, r)
+	listID, err := utils.GetListID(w, r)
 	if err != nil {
 		http.Error(w, "Invalid ID", http.StatusBadRequest)
 		return
 	}
 
-	err = models.DeleteList(ID)
+	err = models.DeleteList(listID)
 	if err != nil {
 		http.Error(w, "Error deleting list", http.StatusInternalServerError)
 	}
 
-	utils.WriteResponse(w, ID)
+	utils.WriteResponse(w, listID)
 }

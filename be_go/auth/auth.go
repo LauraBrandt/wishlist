@@ -51,20 +51,46 @@ func RequireUser(next http.Handler) http.Handler {
 
 func RequireUserAccessToList(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ID, err := utils.GetID(w, r)
+		listID, err := utils.GetListID(w, r)
 		if err != nil {
 			http.Error(w, "Invalid List ID", http.StatusBadRequest)
 			return
 		}
 
-		list, err := models.GetList(ID)
+		list, err := models.GetList(listID)
 		if err != nil {
 			http.Error(w, "List not found", http.StatusBadRequest)
 			return
 		}
 
 		authUID := r.Context().Value(userIDContextKey)
-		if authUID != list.OwnerId {
+		if authUID != list.OwnerID {
+			http.Error(w, "Not authorized", http.StatusUnauthorized)
+			return
+		}
+
+		r = r.WithContext(context.WithValue(r.Context(), listContextKey, list))
+
+		next.ServeHTTP(w, r)
+	})
+}
+
+func RequireStatusAccessToList(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		listID, err := utils.GetListID(w, r)
+		if err != nil {
+			http.Error(w, "Invalid List ID", http.StatusBadRequest)
+			return
+		}
+
+		list, err := models.GetList(listID)
+		if err != nil {
+			http.Error(w, "List not found", http.StatusBadRequest)
+			return
+		}
+
+		authUID := r.Context().Value(userIDContextKey)
+		if authUID == list.OwnerID && !list.OwnerCanView {
 			http.Error(w, "Not authorized", http.StatusUnauthorized)
 			return
 		}
