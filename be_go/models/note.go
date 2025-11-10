@@ -20,6 +20,31 @@ func GetNote(id int) (*Note, error) {
 	return &note, nil
 }
 
+func GetNotesForList(listID int) ([]*Note, error) {
+	query := "SELECT id, list_id, user_id, user_name, text FROM notes WHERE list_id = ?"
+	rows, err := db.Database.Query(query, listID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var notes = make([]*Note, 0)
+	for rows.Next() {
+		var note Note
+		err = rows.Scan(&note.ID, &note.ListID, &note.UserID, &note.UserName, &note.Text)
+		if err != nil {
+			return nil, err
+		}
+		notes = append(notes, &note)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return notes, nil
+}
+
 func CreateNote(listID int, note *Note, userID string, userName string) (int64, error) {
 	result, err := db.Database.Exec(
 		"INSERT INTO notes (list_id, user_id, user_name, text) VALUES (?, ?, ?, ?)",

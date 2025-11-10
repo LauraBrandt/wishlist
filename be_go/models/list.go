@@ -92,12 +92,20 @@ func DeleteList(listID int) error {
 
 func populateLists(lists []*List, userID string) error {
 	for _, list := range lists {
-		canViewIsBought := (userID != list.OwnerID) || list.OwnerCanView
-		itemsForList, err := GetItemsForList(list.ID, canViewIsBought)
+		canViewStatus := (userID != list.OwnerID) || list.OwnerCanView
+		itemsForList, err := GetItemsForList(list.ID, canViewStatus)
 		if err != nil {
 			return err
 		}
 		list.Items = itemsForList
+
+		if canViewStatus {
+			notesForList, err := GetNotesForList(list.ID)
+			if err != nil {
+				return err
+			}
+			list.Notes = notesForList
+		}
 	}
 
 	return nil
