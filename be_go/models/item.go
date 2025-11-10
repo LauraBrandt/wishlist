@@ -6,10 +6,44 @@ import (
 )
 
 type Item struct {
+	ID          int    `json:"id"`
 	ListID      int    `json:"list_id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
-	IsBought    bool   `json:"is_bought"`
+	IsBought    bool   `json:"is_bought,omitempty"`
+}
+
+func GetItemsForList(listID int, canViewIsBought bool) ([]*Item, error) { // todo - remove is_bought if can't view
+	query := "SELECT id, list_id, name, description FROM items WHERE list_id = ?"
+	if canViewIsBought {
+		query = "SELECT id, list_id, name, description, is_bought FROM items WHERE list_id = ?"
+	}
+	rows, err := db.Database.Query(query, listID)
+
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var items = make([]*Item, 0)
+	for rows.Next() {
+		var item Item
+		if canViewIsBought {
+			err = rows.Scan(&item.ID, &item.ListID, &item.Name, &item.Description, &item.IsBought)
+		} else {
+			err = rows.Scan(&item.ID, &item.ListID, &item.Name, &item.Description)
+		}
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, &item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
 }
 
 func CreateItems(listID int, items []Item) ([]Item, error) {

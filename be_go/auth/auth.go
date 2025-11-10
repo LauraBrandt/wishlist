@@ -16,8 +16,8 @@ var client *auth.Client
 type contextKey int
 
 const (
-	userIDContextKey contextKey = iota
-	listContextKey   contextKey = iota
+	UserIDContextKey contextKey = iota
+	ListContextKey   contextKey = iota
 )
 
 func InitAuth() error {
@@ -43,7 +43,7 @@ func RequireUser(next http.Handler) http.Handler {
 			return
 		}
 
-		r = r.WithContext(context.WithValue(r.Context(), userIDContextKey, authToken.UID))
+		r = r.WithContext(context.WithValue(r.Context(), UserIDContextKey, authToken.UID))
 
 		next.ServeHTTP(w, r)
 	})
@@ -63,13 +63,13 @@ func RequireUserAccessToList(next http.Handler) http.Handler {
 			return
 		}
 
-		authUID := r.Context().Value(userIDContextKey)
+		authUID := r.Context().Value(UserIDContextKey)
 		if authUID != list.OwnerID {
 			http.Error(w, "Not authorized", http.StatusUnauthorized)
 			return
 		}
 
-		r = r.WithContext(context.WithValue(r.Context(), listContextKey, list))
+		r = r.WithContext(context.WithValue(r.Context(), ListContextKey, list))
 
 		next.ServeHTTP(w, r)
 	})
@@ -89,13 +89,13 @@ func RequireStatusAccessToList(next http.Handler) http.Handler {
 			return
 		}
 
-		authUID := r.Context().Value(userIDContextKey)
+		authUID := r.Context().Value(UserIDContextKey)
 		if authUID == list.OwnerID && !list.OwnerCanView {
 			http.Error(w, "Not authorized", http.StatusUnauthorized)
 			return
 		}
 
-		r = r.WithContext(context.WithValue(r.Context(), listContextKey, list))
+		r = r.WithContext(context.WithValue(r.Context(), ListContextKey, list))
 
 		next.ServeHTTP(w, r)
 	})

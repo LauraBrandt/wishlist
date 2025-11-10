@@ -1,14 +1,17 @@
 package controllers
 
 import (
+	"fmt"
 	"net/http"
 
+	"wishlist/auth"
 	"wishlist/models"
 	"wishlist/utils"
 )
 
 func GetLists(w http.ResponseWriter, r *http.Request) {
-	lists, err := models.GetLists()
+	userID := fmt.Sprintf("%v", r.Context().Value(auth.UserIDContextKey))
+	lists, err := models.GetLists(userID)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

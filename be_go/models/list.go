@@ -13,25 +13,30 @@ type List struct {
 	Notes        []*Note `json:"notes"`
 }
 
-func GetLists() ([]List, error) {
+func GetLists(userID string) ([]*List, error) {
 	rows, err := db.Database.Query("SELECT id, name, owner_id, owner_can_view FROM lists")
 
 	if err != nil {
-		panic(err.Error())
+		return nil, err
 	}
 	defer rows.Close()
 
-	var lists = make([]List, 0)
+	var lists = make([]*List, 0)
 	for rows.Next() {
 		var list List
 		err = rows.Scan(&list.ID, &list.Name, &list.OwnerID, &list.OwnerCanView)
 		if err != nil {
 			return nil, err
 		}
-		lists = append(lists, list)
+		lists = append(lists, &list)
 	}
 
 	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	err = populateLists(lists, userID)
+	if err != nil {
 		return nil, err
 	}
 
@@ -83,6 +88,19 @@ func DeleteList(listID int) error {
 	_, err := db.Database.Exec("DELETE FROM lists WHERE id=?", listID)
 	if err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func populateLists(lists []*List, userID string) error {
+	for _, list := range lists {
+		canViewIsBought := userID != list.OwnerID || list.OwnerCanView
+		itemsForList, err := GetItemsForList(list.ID, canViewIsBought)
+		if err != nil {
+			return err
+		}
+		list.Items = itemsForList
 	}
 
 	return nil
