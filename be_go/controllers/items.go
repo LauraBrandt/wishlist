@@ -32,7 +32,7 @@ func CreateItems(w http.ResponseWriter, r *http.Request) {
 func UpdateItem(w http.ResponseWriter, r *http.Request) {
 	itemID, err := utils.GetItemID(w, r)
 	if err != nil {
-		http.Error(w, "Invalid ID", http.StatusBadRequest)
+		http.Error(w, "Invalid item ID", http.StatusBadRequest)
 		return
 	}
 
@@ -55,7 +55,7 @@ func UpdateItem(w http.ResponseWriter, r *http.Request) {
 func UpdateItemIsBought(w http.ResponseWriter, r *http.Request) {
 	itemID, err := utils.GetItemID(w, r)
 	if err != nil {
-		http.Error(w, "Invalid ID", http.StatusBadRequest)
+		http.Error(w, "Invalid item ID", http.StatusBadRequest)
 		return
 	}
 
@@ -78,7 +78,7 @@ func UpdateItemIsBought(w http.ResponseWriter, r *http.Request) {
 func DeleteItem(w http.ResponseWriter, r *http.Request) {
 	itemID, err := utils.GetItemID(w, r)
 	if err != nil {
-		http.Error(w, "Invalid ID", http.StatusBadRequest)
+		http.Error(w, "Invalid item ID", http.StatusBadRequest)
 		return
 	}
 

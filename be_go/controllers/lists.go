@@ -24,7 +24,7 @@ func CreateList(w http.ResponseWriter, r *http.Request) {
 	var list = &models.List{}
 	err := utils.ParseBody(r, list)
 	if err != nil {
-		http.Error(w, "Invalid Lists", http.StatusBadRequest)
+		http.Error(w, "Invalid List", http.StatusBadRequest)
 		return
 	}
 
@@ -39,7 +39,7 @@ func CreateList(w http.ResponseWriter, r *http.Request) {
 func UpdateList(w http.ResponseWriter, r *http.Request) {
 	listID, err := utils.GetListID(w, r)
 	if err != nil {
-		http.Error(w, "Invalid ID", http.StatusBadRequest)
+		http.Error(w, "Invalid list ID", http.StatusBadRequest)
 		return
 	}
 
@@ -62,7 +62,7 @@ func UpdateList(w http.ResponseWriter, r *http.Request) {
 func DeleteList(w http.ResponseWriter, r *http.Request) {
 	listID, err := utils.GetListID(w, r)
 	if err != nil {
-		http.Error(w, "Invalid ID", http.StatusBadRequest)
+		http.Error(w, "Invalid list ID", http.StatusBadRequest)
 		return
 	}
 

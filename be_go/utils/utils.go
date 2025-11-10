@@ -11,6 +11,7 @@ import (
 
 var listIDKey = "list_id"
 var itemIDKey = "item_id"
+var noteIDKey = "note_id"
 
 func ParseBody(r *http.Request, obj any) error {
 	body, err := io.ReadAll(r.Body)
@@ -31,6 +32,10 @@ func GetListID(w http.ResponseWriter, r *http.Request) (int, error) {
 
 func GetItemID(w http.ResponseWriter, r *http.Request) (int, error) {
 	return GetID(w, r, itemIDKey)
+}
+
+func GetNoteID(w http.ResponseWriter, r *http.Request) (int, error) {
+	return GetID(w, r, noteIDKey)
 }
 
 func GetID(w http.ResponseWriter, r *http.Request, key string) (int, error) {

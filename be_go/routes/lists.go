@@ -21,4 +21,8 @@ var RegisterListRoutes = func(r *mux.Router) {
 	r.Handle("/lists/{list_id:[0-9]+}/items/{item_id:[0-9]+}", auth.RequireUserAccessToList(http.HandlerFunc(controllers.UpdateItem))).Methods("POST")
 	r.Handle("/lists/{list_id:[0-9]+}/items/{item_id:[0-9]+}", auth.RequireUserAccessToList(http.HandlerFunc(controllers.DeleteItem))).Methods("DELETE")
 	r.Handle("/lists/{list_id:[0-9]+}/items/{item_id:[0-9]+}/is_bought", auth.RequireStatusAccessToList(http.HandlerFunc(controllers.UpdateItemIsBought))).Methods("POST")
+
+	r.Handle("/lists/{list_id:[0-9]+}/notes", auth.RequireStatusAccessToList(http.HandlerFunc(controllers.CreateNote))).Methods("POST")
+	r.Handle("/lists/{list_id:[0-9]+}/notes/{note_id:[0-9]+}", auth.RequireStatusAccessToList(auth.RequireUserAccessToNote(http.HandlerFunc(controllers.UpdateNote)))).Methods("POST")
+	r.Handle("/lists/{list_id:[0-9]+}/notes/{note_id:[0-9]+}", auth.RequireStatusAccessToList(auth.RequireUserAccessToNote(http.HandlerFunc(controllers.DeleteNote)))).Methods("DELETE")
 }

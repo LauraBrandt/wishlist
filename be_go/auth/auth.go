@@ -16,8 +16,10 @@ var client *auth.Client
 type contextKey int
 
 const (
-	UserIDContextKey contextKey = iota
-	ListContextKey   contextKey = iota
+	UserIDContextKey   contextKey = iota
+	UserNameContextKey contextKey = iota
+	ListContextKey     contextKey = iota
+	NoteContextKey     contextKey = iota
 )
 
 func InitAuth() error {
@@ -44,6 +46,7 @@ func RequireUser(next http.Handler) http.Handler {
 		}
 
 		r = r.WithContext(context.WithValue(r.Context(), UserIDContextKey, authToken.UID))
+		r = r.WithContext(context.WithValue(r.Context(), UserNameContextKey, authToken.Claims["name"]))
 
 		next.ServeHTTP(w, r)
 	})
@@ -96,6 +99,32 @@ func RequireStatusAccessToList(next http.Handler) http.Handler {
 		}
 
 		r = r.WithContext(context.WithValue(r.Context(), ListContextKey, list))
+
+		next.ServeHTTP(w, r)
+	})
+}
+
+func RequireUserAccessToNote(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		noteID, err := utils.GetNoteID(w, r)
+		if err != nil {
+			http.Error(w, "Invalid Note ID", http.StatusBadRequest)
+			return
+		}
+
+		note, err := models.GetNote(noteID)
+		if err != nil {
+			http.Error(w, "Note not found", http.StatusBadRequest)
+			return
+		}
+
+		authUID := r.Context().Value(UserIDContextKey)
+		if authUID != note.UserID {
+			http.Error(w, "Not authorized", http.StatusUnauthorized)
+			return
+		}
+
+		r = r.WithContext(context.WithValue(r.Context(), NoteContextKey, note))
 
 		next.ServeHTTP(w, r)
 	})
