@@ -21,12 +21,12 @@ func CreateItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newItems, err := models.CreateItems(listID, *items)
+	numItemsInserted, err := models.CreateItems(listID, *items)
 	if err != nil {
 		http.Error(w, "Error creating items", http.StatusInternalServerError)
 	}
 
-	utils.WriteResponse(w, newItems)
+	utils.WriteResponse(w, numItemsInserted)
 }
 
 func UpdateItem(w http.ResponseWriter, r *http.Request) {
@@ -49,7 +49,7 @@ func UpdateItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	utils.WriteResponse(w, item)
+	utils.WriteResponse(w, itemID)
 }
 
 func UpdateItemIsBought(w http.ResponseWriter, r *http.Request) {
@@ -72,7 +72,7 @@ func UpdateItemIsBought(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	utils.WriteResponse(w, item)
+	utils.WriteResponse(w, itemID)
 }
 
 func DeleteItem(w http.ResponseWriter, r *http.Request) {

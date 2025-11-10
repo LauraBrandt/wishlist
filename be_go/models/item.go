@@ -13,13 +13,12 @@ type Item struct {
 	IsBought    bool   `json:"is_bought,omitempty"`
 }
 
-func GetItemsForList(listID int, canViewIsBought bool) ([]*Item, error) { // todo - remove is_bought if can't view
+func GetItemsForList(listID int, canViewIsBought bool) ([]*Item, error) {
 	query := "SELECT id, list_id, name, description FROM items WHERE list_id = ?"
 	if canViewIsBought {
 		query = "SELECT id, list_id, name, description, is_bought FROM items WHERE list_id = ?"
 	}
 	rows, err := db.Database.Query(query, listID)
-
 	if err != nil {
 		return nil, err
 	}
@@ -46,28 +45,32 @@ func GetItemsForList(listID int, canViewIsBought bool) ([]*Item, error) { // tod
 	return items, nil
 }
 
-func CreateItems(listID int, items []Item) ([]Item, error) {
+func CreateItems(listID int, items []Item) (int64, error) {
 	sqlStr := "INSERT INTO items(list_id, name, description, is_bought) VALUES "
 	vals := []interface{}{}
 
 	for _, item := range items {
 		sqlStr += "(?, ?, ?, ?),"
-		vals = append(vals, item.ListID, item.Name, item.Description, item.IsBought)
+		vals = append(vals, item.ListID, item.Name, item.Description, false)
 	}
 	sqlStr = strings.TrimSuffix(sqlStr, ",")
 
 	stmt, err := db.Database.Prepare(sqlStr)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
 	defer stmt.Close()
 
-	_, err = stmt.Exec(vals...)
+	result, err := stmt.Exec(vals...)
 	if err != nil {
-		return nil, err
+		return 0, err
+	}
+	numItemsInserted, err := result.RowsAffected()
+	if err != nil {
+		return 0, err
 	}
 
-	return items, nil
+	return numItemsInserted, nil
 }
 
 func UpdateItem(itemID int, updatedItem *Item) error {

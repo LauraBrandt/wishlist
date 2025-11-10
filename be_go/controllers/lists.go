@@ -13,7 +13,7 @@ func GetLists(w http.ResponseWriter, r *http.Request) {
 	userID := fmt.Sprintf("%v", r.Context().Value(auth.UserIDContextKey))
 	lists, err := models.GetLists(userID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Error getting lists", http.StatusInternalServerError)
 		return
 	}
 
@@ -28,12 +28,12 @@ func CreateList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newList, err := models.CreateList(list)
+	listID, err := models.CreateList(list)
 	if err != nil {
 		http.Error(w, "Error creating list", http.StatusInternalServerError)
 	}
 
-	utils.WriteResponse(w, newList)
+	utils.WriteResponse(w, listID)
 }
 
 func UpdateList(w http.ResponseWriter, r *http.Request) {
@@ -56,7 +56,7 @@ func UpdateList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	utils.WriteResponse(w, list)
+	utils.WriteResponse(w, listID)
 }
 
 func DeleteList(w http.ResponseWriter, r *http.Request) {

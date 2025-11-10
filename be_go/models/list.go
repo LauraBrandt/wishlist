@@ -15,7 +15,6 @@ type List struct {
 
 func GetLists(userID string) ([]*List, error) {
 	rows, err := db.Database.Query("SELECT id, name, owner_id, owner_can_view FROM lists")
-
 	if err != nil {
 		return nil, err
 	}
@@ -43,17 +42,17 @@ func GetLists(userID string) ([]*List, error) {
 	return lists, nil
 }
 
-func GetList(id int) (List, error) {
+func GetList(id int) (*List, error) {
 	var list List
 	row := db.Database.QueryRow("SELECT id, name, owner_id, owner_can_view FROM lists where id = ?", id)
 	err := row.Scan(&list.ID, &list.Name, &list.OwnerID, &list.OwnerCanView)
 	if err != nil {
-		return list, err
+		return nil, err
 	}
-	return list, nil
+	return &list, nil
 }
 
-func CreateList(list *List) (*List, error) {
+func CreateList(list *List) (int64, error) {
 	result, err := db.Database.Exec(
 		"INSERT INTO lists (name, owner_id, owner_can_view) VALUES (?, ?, ?)",
 		list.Name,
@@ -62,17 +61,15 @@ func CreateList(list *List) (*List, error) {
 	)
 
 	if err != nil {
-		return nil, err
+		return -1, err
 	}
 
-	lastInsertID, err := result.LastInsertId()
+	ID, err := result.LastInsertId()
 	if err != nil {
-		return nil, err
+		return -1, err
 	}
 
-	list.ID = int(lastInsertID)
-
-	return list, nil
+	return ID, nil
 }
 
 func UpdateList(listID int, updatedList *List) error {
@@ -95,7 +92,7 @@ func DeleteList(listID int) error {
 
 func populateLists(lists []*List, userID string) error {
 	for _, list := range lists {
-		canViewIsBought := userID != list.OwnerID || list.OwnerCanView
+		canViewIsBought := (userID != list.OwnerID) || list.OwnerCanView
 		itemsForList, err := GetItemsForList(list.ID, canViewIsBought)
 		if err != nil {
 			return err
