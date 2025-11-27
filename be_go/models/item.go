@@ -51,7 +51,7 @@ func CreateItems(listID int, items []Item) (int64, error) {
 
 	for _, item := range items {
 		sqlStr += "(?, ?, ?, ?),"
-		vals = append(vals, item.ListID, item.Name, item.Description, false)
+		vals = append(vals, listID, item.Name, item.Description, false)
 	}
 	sqlStr = strings.TrimSuffix(sqlStr, ",")
 

@@ -87,6 +87,16 @@ func DeleteList(listID int) error {
 		return err
 	}
 
+	_, err = db.Database.Exec("DELETE FROM items WHERE list_id=?", listID)
+	if err != nil {
+		return err
+	}
+
+	_, err = db.Database.Exec("DELETE FROM notes WHERE list_id=?", listID)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
