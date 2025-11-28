@@ -73,6 +73,7 @@ function saveName() {
 
 <style scoped>
 .header-container {
+  position: relative;
   background-color: var(--lb-c-cream);
   display: flex;
   align-items: center;
@@ -97,7 +98,8 @@ function saveName() {
 }
 
 .button-container {
-  margin-right: 1.5rem;
+  position: absolute;
+  right: 1.5rem;
 }
 
 .login-button {
