@@ -61,3 +61,10 @@ body {
 body strong {
   font-weight: 600;
 }
+
+.Vue-Toastification__toast.Vue-Toastification__toast--error.custom-toast-class {
+  background-color: var(--lb-c-red);
+}
+.Vue-Toastification__toast.Vue-Toastification__toast--success.custom-toast-class {
+  background-color: var(--lb-c-teal);
+}
