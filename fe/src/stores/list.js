@@ -5,6 +5,7 @@ import api from '../api'
 export const useListStore = defineStore('list', () => {
   const lists = ref([])
   const selectedListId = ref(null)
+  const fetchListsError = ref(null)
   const listsLoading = ref(false)
 
   const selectedList = computed(() => {
@@ -30,8 +31,11 @@ export const useListStore = defineStore('list', () => {
   async function fetchLists() {
     listsLoading.value = true
     const result = await api.get('/lists')
-    if (!result.error) {
+    if (result.error) {
+      fetchListsError.value = result.error.response.data || result.error.message
+    } else {
       setLists(result.data)
+      fetchListsError.value = null
     }
     listsLoading.value = false
   }
@@ -43,6 +47,7 @@ export const useListStore = defineStore('list', () => {
     setLists,
     setSelectedList,
     fetchLists,
+    fetchListsError,
     listsLoading
   }
 })

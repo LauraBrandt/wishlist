@@ -58,8 +58,8 @@ const emit = defineEmits(['click'])
 }
 
 .button:hover {
-  background-color: var(--lb-c-teal-hover);
-  border-color: var(--lb-c-teal-hover);
+  background-color: var(--lb-c-teal-dark);
+  border-color: var(--lb-c-teal-dark);
 }
 
 .button.is-delete {
@@ -68,8 +68,8 @@ const emit = defineEmits(['click'])
 }
 
 .button.is-delete:hover {
-  background-color: var(--lb-c-red-hover);
-  border-color: var(--lb-c-red-hover);
+  background-color: var(--lb-c-red-dark);
+  border-color: var(--lb-c-red-dark);
 }
 
 .button.is-outlined {
@@ -79,7 +79,7 @@ const emit = defineEmits(['click'])
 
 .button.is-outlined:hover {
   background-color: var(--color-background);
-  color: var(--lb-c-teal-hover);
+  color: var(--lb-c-teal-dark);
 }
 
 .button.is-delete.is-outlined {
@@ -89,7 +89,7 @@ const emit = defineEmits(['click'])
 
 .button.is-delete.is-outlined:hover {
   background-color: var(--color-background);
-  color: var(--lb-c-red-hover);
+  color: var(--lb-c-red-dark);
 }
 
 .button.is-small {
@@ -110,7 +110,7 @@ const emit = defineEmits(['click'])
 }
 
 .text-button:hover {
-  color: var(--lb-c-teal-hover);
+  color: var(--lb-c-teal-dark);
 }
 
 .text-button.is-delete {
@@ -118,6 +118,6 @@ const emit = defineEmits(['click'])
 }
 
 .text-button.is-delete:hover {
-  color: var(--lb-c-red-hover);
+  color: var(--lb-c-red-dark);
 }
 </style>

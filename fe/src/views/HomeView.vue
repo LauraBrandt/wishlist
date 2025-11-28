@@ -8,7 +8,7 @@ import TopnavContainer from '../components/TopnavContainer.vue'
 import ListContainer from '../components/ListContainer.vue'
 
 const listStore = useListStore()
-const { listsLoading } = storeToRefs(listStore)
+const { fetchListsError, listsLoading } = storeToRefs(listStore)
 const { fetchLists } = listStore
 
 onMounted(() => {
@@ -29,10 +29,18 @@ function closeTopnavMenu() {
     <div v-if="listsLoading" class="loading-container">
       <BaseLoadingIndicator />
     </div>
+    <div v-else-if="fetchListsError" class="error-container">
+      <div class="error-icon">
+        <FAIcon :icon="['fas', 'triangle-exclamation']" />
+      </div>
+      <div class="error-text">
+        {{ fetchListsError }}
+      </div>
+    </div>
     <template v-else>
-    <SidebarContainer />
-    <TopnavContainer ref="topnavContainer" />
-    <ListContainer @close-topnav-menu="closeTopnavMenu" />
+      <SidebarContainer />
+      <TopnavContainer ref="topnavContainer" />
+      <ListContainer @close-topnav-menu="closeTopnavMenu" />
     </template>
   </div>
 </template>
@@ -50,7 +58,25 @@ function closeTopnavMenu() {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
+}
+
+.error-container {
+  height: 70%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-icon {
+  font-size: 4rem;
+  color: var(--lb-c-red);
+}
+
+.error-text {
+  font-size: 1.5rem;
+  color: var(--lb-c-red-dark);
 }
 
 @media only screen and (max-width: 950px) {
