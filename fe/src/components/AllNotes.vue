@@ -1,11 +1,14 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useToast } from 'vue-toastification'
 import { useListStore } from '../stores/list'
 import { useAuthStore } from '../stores/auth'
 import BaseButton from '../elements/BaseButton.vue'
 import SingleNote from './SingleNote.vue'
 import api from '../api'
+
+const toast = useToast()
 
 const listStore = useListStore()
 const { selectedList, selectedListId } = storeToRefs(listStore)
@@ -13,6 +16,8 @@ const { fetchLists } = listStore
 
 const authStore = useAuthStore()
 const { firebaseUser } = storeToRefs(authStore)
+
+const isSaving = ref(false)
 
 const notes = computed(() => selectedList.value?.notes || [])
 const tempNotes = ref([...notes.value])
@@ -35,26 +40,34 @@ function addNote() {
 }
 
 async function saveNoteAtIndex(index, noteText) {
+  isSaving.value = true
   const note = tempNotes.value[index]
   const url = `/lists/${selectedListId.value}/notes${note.id ? `/${note.id}` : ''}`
   const noteToSave = { text: noteText }
   const result = await api.post(url, noteToSave)
-  if (!result.error) {
+  if (result.error) {
+    toast.error(result.error.response.data || result.error.message)
+  } else {
     fetchLists()
   }
+  isSaving.value = false
 }
 
 async function deleteNoteAtIndex(index) {
+  isSaving.value = true
   const note = tempNotes.value[index]
   if (note.id) {
     const url = `/lists/${selectedListId.value}/notes/${note.id}`
     const result = await api.delete(url)
-    if (!result.error) {
-      fetchLists()
-    }
+    if (result.error) {
+    toast.error(result.error.response.data || result.error.message)
+  } else {
+    fetchLists()
+  }
   } else {
     tempNotes.value.splice(index, 1)
   }
+  isSaving.value = false
 }
 </script>
 
@@ -65,6 +78,7 @@ async function deleteNoteAtIndex(index) {
       <div v-for="(note, index) in tempNotes" :key="note.id">
         <SingleNote
           :note="note"
+          :is-saving="isSaving"
           @save="saveNoteAtIndex(index, $event)"
           @delete="deleteNoteAtIndex(index)"
         />

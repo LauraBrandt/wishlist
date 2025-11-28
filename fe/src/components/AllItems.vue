@@ -1,11 +1,14 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useToast } from 'vue-toastification'
 import { useListStore } from '../stores/list'
 import BaseButton from '../elements/BaseButton.vue'
 import BaseModal from '../elements/BaseModal.vue'
 import SingleItem from './SingleItem.vue'
 import api from '../api'
+
+const toast = useToast()
 
 const NUM_ITEMS_INITIAL = 5
 
@@ -17,6 +20,8 @@ defineProps({
   isMyList: { type: Boolean, default: false },
   canViewListStatus: { type: Boolean, default: false },
 })
+
+const isSaving = ref(false)
 
 const items = computed(() => selectedList.value?.items || [])
 const tempItems = ref([...items.value])
@@ -58,6 +63,7 @@ function cancelAddItems() {
 }
 
 async function saveAddedItems() {
+  isSaving.value = true
   const newItems = []
   tempItems.value.forEach((item, index) => {
     if (!item.id) {
@@ -74,47 +80,62 @@ async function saveAddedItems() {
   })
   const url = `/lists/${selectedListId.value}/items`
   const result = await api.post(url, newItems)
-  if (!result.error) {
+  if (result.error) {
+    toast.error(result.error.response.data || result.error.message)
+  } else {
     fetchLists()
   }
+  isSaving.value = false
 }
 
 async function saveItemAtIndex(index, newItem) {
+  isSaving.value = true
   const item = tempItems.value[index]
   const itemToSave = {
     name: newItem.name,
     description: newItem.description,
   }
-  const url = `/lists/${selectedListId.value}/items${item.id ? `/${item.id}/update` : ''}`
+  const url = `/lists/${selectedListId.value}/items${item.id ? `/${item.id}` : ''}`
   const result = await api.post(url, itemToSave)
-    if (!result.error) {
-      fetchLists()
-    }
+  if (result.error) {
+    toast.error(result.error.response.data || result.error.message)
+  } else {
+    fetchLists()
+  }
+  isSaving.value = false
 }
 
 async function deleteItemAtIndex(index) {
+  isSaving.value = true
   const item = tempItems.value[index]
   if (item.id) {
     const url = `/lists/${selectedListId.value}/items/${item.id}`
     const result = await api.delete(url)
-    if (!result.error) {
+    if (result.error) {
+      toast.error(result.error.response.data || result.error.message)
+    } else {
       fetchLists()
     }
   } else {
     tempItems.value.splice(index, 1)
   }
+  isSaving.value = false
 }
 
 async function markBoughtItemAtIndex(index, isBought) {
+  isSaving.value = true
   const item = tempItems.value[index]
   const url = `/lists/${selectedListId.value}/items/${item.id}/is_bought`
   const toPost = {
     is_bought: isBought,
   }
   const result = await api.post(url, toPost)
-  if (!result.error) {
+  if (result.error) {
+    toast.error(result.error.response.data || result.error.message)
+  } else {
     fetchLists()
   }
+  isSaving.value = false
 }
 </script>
 
@@ -131,6 +152,7 @@ async function markBoughtItemAtIndex(index, isBought) {
         :is-my-list="isMyList"
         :can-view-list-status="canViewListStatus"
         :is-last-item-being-added="lastItemBeingAddedIndex === index"
+        :is-saving="isSaving"
         @cancel-add="cancelAddItems"
         @save-add="saveAddedItems"
         @save="saveItemAtIndex(index, $event)"
@@ -144,6 +166,7 @@ async function markBoughtItemAtIndex(index, isBought) {
     <div v-if="isMyList && !hasUnsavedItem">
       <BaseButton
         label="Add Items"
+        :is-loading="isSaving"
         class="add-button"
         @click="showNumItemsToAdd"
       />
@@ -159,6 +182,7 @@ async function markBoughtItemAtIndex(index, isBought) {
         <div/>
         <BaseButton
           label="Add Items"
+          :is-loading="isSaving"
           @click="addItems"
         />
       </template>

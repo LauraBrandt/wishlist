@@ -1,11 +1,14 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useToast } from 'vue-toastification'
 import { useAuthStore } from '../stores/auth'
 import { useListStore } from '../stores/list'
 import BaseButton from '../elements/BaseButton.vue'
 import BaseModal from '../elements/BaseModal.vue'
 import api from '../api'
+
+const toast = useToast()
 
 const authStore = useAuthStore()
 const { firebaseUser } = storeToRefs(authStore)
@@ -21,6 +24,8 @@ const emit = defineEmits(['update:modalActive'])
 const props = defineProps({
   list: { type: Object, default: null }
 })
+
+const isSaving = ref(false)
 
 const isEditing = computed(() => !!props.list)
 
@@ -56,13 +61,17 @@ watch(modalActive, () => {
 const invalid = computed(() => !name.value)
 
 async function saveList() {
-  const url = `/lists${props.list ? `/${props.list.id}` : ''}/`
+  isSaving.value = true
+  const url = `/lists${props.list ? `/${props.list.id}` : ''}`
   const listToSave = { name: name.value, owner_id: firebaseUser.value.uid, owner_can_view: ownerCanView.value }
   const result = await api.post(url, listToSave)
-  if (!result.error) {
+  if (result.error) {
+    toast.error(result.error.response.data || result.error.message)
+  } else {
     fetchLists()
     modalActive.value = false
   }
+  isSaving.value = false
 }
 
 const confirmDeleteModalActive = ref(false)
@@ -71,9 +80,12 @@ function confirmDelete() {
 }
 
 async function deleteList() {
-  const url = `/lists/${props.list.id}/`
+  isSaving.value = true
+  const url = `/lists/${props.list.id}`
   const result = await api.delete(url)
-  if (!result.error) {
+  if (result.error) {
+    toast.error(result.error.response.data || result.error.message)
+  } else {
     fetchLists()
     if (props.list.id === selectedListId.value) {
       setSelectedList(lists.value[0].id)
@@ -81,6 +93,7 @@ async function deleteList() {
     confirmDeleteModalActive.value = false
     modalActive.value = false
   }
+  isSaving.value = false
 }
 </script>
 
@@ -121,12 +134,14 @@ async function deleteList() {
             label="Delete List"
             is-delete
             is-outlined
+            :is-loading="isSaving"
             class="delete-button"
             @click="confirmDelete"
           />
           <BaseButton
             :label="saveButtonLabel"
             :disabled="invalid"
+            :is-loading="isSaving"
             @click="saveList"
           />
         </div>
@@ -143,6 +158,7 @@ async function deleteList() {
         <BaseButton
           label="Delete List"
           is-delete
+          :is-loading="isSaving"
           @click="deleteList"
         />
       </template>

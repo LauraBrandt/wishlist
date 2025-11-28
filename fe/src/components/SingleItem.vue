@@ -8,6 +8,7 @@ const props = defineProps({
   isMyList: { type: Boolean, default: false },
   canViewListStatus: { type: Boolean, default: false },
   isLastItemBeingAdded: { type: Boolean, default: false },
+  isSaving: { type: Boolean, default: false },
 })
 
 const isEditing = ref(false)
@@ -92,12 +93,14 @@ const config = ref({
           label="Cancel"
           is-small
           is-outlined
+          :is-loading="isSaving"
           class="item__edit__button"
           @click="cancelEditing"
         />
         <BaseButton
           label="Save"
           is-small
+          :is-loading="isSaving"
           class="item__edit__button"
           @click="saveEditing"
         />
@@ -110,6 +113,7 @@ const config = ref({
             type="checkbox"
             :name="`bought_${item.id}`"
             :checked="item.is_bought"
+            :disabled="isSaving"
             class="item__view__bought-checkbox"
             @input="markBought"
           >
@@ -121,6 +125,7 @@ const config = ref({
               <BaseButton
                 is-text-button
                 label="edit"
+                :is-loading="isSaving"
                 @click="startEditing"
               >
                 <FAIcon :icon="['fas', 'pencil']" />
@@ -129,6 +134,7 @@ const config = ref({
                 is-text-button
                 is-delete
                 label="delete"
+                :is-loading="isSaving"
                 @click="confirmDeleteNote"
               >
                 <FAIcon :icon="['fas', 'xmark']" />
@@ -157,6 +163,7 @@ const config = ref({
         <BaseButton
           label="Delete Item"
           is-delete
+          :is-loading="isSaving"
           @click="emit('delete')"
         />
       </template>
