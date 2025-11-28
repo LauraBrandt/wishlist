@@ -16,6 +16,7 @@ const { lists, selectedListId, selectedList } = storeToRefs(listStore)
 const { setSelectedList } = listStore
 
 const isExpanded = ref(false)
+const nameIsSaving = ref(false)
 
 function toggleMenu() {
   isExpanded.value = !isExpanded.value
@@ -43,9 +44,13 @@ function openNameModal() {
   nameModalActive.value = true
   closeMenu()
 }
-function saveName() {
-  nameModalActive.value = false
-  changeDisplayName(displayName.value)
+async function saveName() {
+  nameIsSaving.value = true
+  const success = await changeDisplayName(displayName.value)
+  if (success) {
+    nameModalActive.value = false
+  }
+  nameIsSaving.value = false
 }
 
 const createUpdateListModalActive = ref(false)
@@ -126,6 +131,7 @@ function isMyList(list) {
         <div/>
         <BaseButton
           label="Save"
+          :is-loading="nameIsSaving"
           @click="saveName"
         />
       </template>

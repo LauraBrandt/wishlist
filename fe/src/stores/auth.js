@@ -129,16 +129,19 @@ export const useAuthStore = defineStore('auth', () => {
       }).finally(() => { isLoggingOut.value = false })
   }
 
-  function changeDisplayName(name) {
+  async function changeDisplayName(name) {
     toastAuthErrorMessage.value = ''
-    updateProfile(auth.currentUser, {
-      displayName: name,
-    }).then(() => {
+    try {
+      await updateProfile(auth.currentUser, {
+        displayName: name,
+      })
       setFirebaseUserFromCurrentUser()
-    }).catch(err => {
+      return true
+    } catch(err) {
       toastAuthErrorMessage.value = `Error setting display name to ${name}`
       console.log('Error setting display name to', name, '-', err)
-    })
+    }
+    return false
   }
 
   function sendPasswordReset({ email }) {

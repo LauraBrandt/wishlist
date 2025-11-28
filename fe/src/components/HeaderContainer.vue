@@ -15,13 +15,18 @@ const { changeDisplayName, logout } = authStore
 
 const nameModalActive = ref(false)
 const displayName = ref('')
+const nameIsSaving = ref(false)
 function openNameModal() {
   displayName.value = firebaseUser.value?.displayName || ''
   nameModalActive.value = true
 }
-function saveName() {
-  nameModalActive.value = false
-  changeDisplayName(displayName.value)
+async function saveName() {
+  nameIsSaving.value = true
+  const success = await changeDisplayName(displayName.value)
+  if (success) {
+    nameModalActive.value = false
+  }
+  nameIsSaving.value = false
 }
 
 watch(toastAuthErrorMessage, (newVal) => {
@@ -73,6 +78,7 @@ watch(toastAuthErrorMessage, (newVal) => {
         <div/>
         <BaseButton
           label="Save"
+          :is-loading="nameIsSaving"
           @click="saveName"
         />
       </template>

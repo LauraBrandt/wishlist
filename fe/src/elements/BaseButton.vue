@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import BaseLoadingIndicator from '../elements/BaseLoadingIndicator.vue'
 
 const props = defineProps({
   label: { type: String, default: '' },
@@ -8,6 +9,7 @@ const props = defineProps({
   isOutlined: { type: Boolean, default: false },
   isSmall: { type: Boolean, default: false },
   isDisabled: { type: Boolean, default: false },
+  isLoading: { type: Boolean, default: false },
 })
 
 const buttonClass = computed(() => {
@@ -18,7 +20,7 @@ const buttonClass = computed(() => {
   if (props.isDelete) {
     ret += ' is-delete'
   }
-  if (props.isDisabled) {
+  if (props.isDisabled || props.isLoading) {
     ret += ' is-disabled'
   }
   if (props.isOutlined) {
@@ -36,13 +38,16 @@ const emit = defineEmits(['click'])
 <template>
   <button
     :class="buttonClass"
-    :disabled="isDisabled"
+    :disabled="isDisabled || isLoading"
     :aria-label="label"
     @click="emit('click')"
   >
     <slot>
       {{ label }}
     </slot>
+    <div v-if="isLoading" class="button-loading-container">
+      <BaseLoadingIndicator class="button-loader" />
+    </div>
   </button>
 </template>
 
@@ -55,6 +60,7 @@ const emit = defineEmits(['click'])
   padding: 0.25rem 0.75rem;
   cursor: pointer;
   height: 30px;
+  position: relative;
 }
 
 .button:hover {
@@ -119,5 +125,21 @@ const emit = defineEmits(['click'])
 
 .text-button.is-delete:hover {
   color: var(--lb-c-red-dark);
+}
+
+.button-loading-container {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button-loader {
+  width: 20px;
+  height: 20px;
 }
 </style>
