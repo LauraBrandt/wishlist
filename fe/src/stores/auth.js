@@ -17,6 +17,7 @@ export const useAuthStore = defineStore('auth', () => {
   const firebaseUser = ref(null)
   const authErrorMessage = ref('')
   const authLoading = ref(false)
+  const isLoggingOut = ref(false)
   
   const auth = getAuth()
   const router = useRouter()
@@ -116,13 +117,14 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function logout() {
+    isLoggingOut.value = true
     authErrorMessage.value = ''
     signOut(auth)
       .then(() => {
         router.push('/login')
       }).catch(err => {
         console.log('Error logging out', err)
-      })
+      }).finally(() => { isLoggingOut.value = false })
   }
 
   function changeDisplayName(name) {
@@ -186,6 +188,7 @@ export const useAuthStore = defineStore('auth', () => {
     authErrorMessage,
     isLoggedIn,
     authLoading,
+    isLoggingOut,
     setIsLoggedIn,
     register,
     login,
