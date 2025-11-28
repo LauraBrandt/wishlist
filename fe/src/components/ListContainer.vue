@@ -14,7 +14,7 @@ const { selectedList } = storeToRefs(listStore)
 const authStore = useAuthStore()
 const { firebaseUser } = storeToRefs(authStore)
 
-const isMyList = computed(() => selectedList.value?.owner_id === firebaseUser.value.uid)
+const isMyList = computed(() => selectedList.value?.owner_id === firebaseUser.value?.uid)
 const canViewListStatus = computed(() => !isMyList.value || selectedList.value?.owner_can_view)
 
 const emit = defineEmits(['close-topnav-menu'])

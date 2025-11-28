@@ -57,7 +57,7 @@ function showCreateUpdateListModal(list) {
 }
 
 function isMyList(list) {
-  return list.owner_id === firebaseUser.value.uid
+  return list.owner_id === firebaseUser.value?.uid
 }
 </script>
 
