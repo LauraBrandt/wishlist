@@ -16,6 +16,7 @@ import { useRouter } from 'vue-router'
 export const useAuthStore = defineStore('auth', () => {
   const firebaseUser = ref(null)
   const authErrorMessage = ref('')
+  const authLoading = ref(false)
   
   const auth = getAuth()
   const router = useRouter()
@@ -164,7 +165,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function setIsLoggedIn() {
+    authLoading.value = true
     onAuthStateChanged(auth, () => {
+      authLoading.value = false
       setFirebaseUserFromCurrentUser()
     })
   }
@@ -182,6 +185,7 @@ export const useAuthStore = defineStore('auth', () => {
     firebaseUser,
     authErrorMessage,
     isLoggedIn,
+    authLoading,
     setIsLoggedIn,
     register,
     login,

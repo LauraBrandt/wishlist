@@ -8,7 +8,7 @@ import BaseModal from '../elements/BaseModal.vue'
 import CreateUpdateListModal from './CreateUpdateListModal.vue'
 
 const authStore = useAuthStore()
-const { firebaseUser } = storeToRefs(authStore)
+const { firebaseUser, authLoading } = storeToRefs(authStore)
 const { changeDisplayName, logout } = authStore
 
 const listStore = useListStore()
@@ -109,7 +109,7 @@ function isMyList(list) {
             </BaseButton>
           </li>
         </ul>
-        <div class="logout-button-container">
+        <div v-if="!authLoading" class="logout-button-container">
           <BaseButton label="Change display name" is-text-button @click="openNameModal" />
           <BaseButton label="Sign out" @click="logout" />
         </div>

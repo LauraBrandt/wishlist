@@ -7,7 +7,7 @@ import BaseDropdown from '../elements/BaseDropdown.vue'
 import BaseModal from '../elements/BaseModal.vue'
 
 const authStore = useAuthStore()
-const { isLoggedIn, firebaseUser } = storeToRefs(authStore)
+const { isLoggedIn, firebaseUser, authLoading } = storeToRefs(authStore)
 const { changeDisplayName, logout } = authStore
 
 const nameModalActive = ref(false)
@@ -29,7 +29,7 @@ function saveName() {
         <h1 class="title">Wish Lists</h1>
       </router-link>
     </div>
-    <div class="button-container">
+    <div v-if="!authLoading" class="button-container">
       <template v-if="isLoggedIn">
         <BaseDropdown
           :items="[
