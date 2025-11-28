@@ -1,13 +1,16 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useToast } from 'vue-toastification'
 import { useAuthStore } from '../stores/auth'
 import BaseButton from '../elements/BaseButton.vue'
 import BaseDropdown from '../elements/BaseDropdown.vue'
 import BaseModal from '../elements/BaseModal.vue'
 
+const toast = useToast()
+
 const authStore = useAuthStore()
-const { isLoggedIn, firebaseUser, authLoading } = storeToRefs(authStore)
+const { isLoggedIn, firebaseUser, authLoading, toastAuthErrorMessage } = storeToRefs(authStore)
 const { changeDisplayName, logout } = authStore
 
 const nameModalActive = ref(false)
@@ -20,6 +23,12 @@ function saveName() {
   nameModalActive.value = false
   changeDisplayName(displayName.value)
 }
+
+watch(toastAuthErrorMessage, (newVal) => {
+  if (newVal) {
+    toast.error(newVal)
+  }
+})
 </script>
 
 <template>

@@ -16,6 +16,7 @@ import { useRouter } from 'vue-router'
 export const useAuthStore = defineStore('auth', () => {
   const firebaseUser = ref(null)
   const authErrorMessage = ref('')
+  const toastAuthErrorMessage = ref('')
   const authLoading = ref(false)
   const isLoggingOut = ref(false)
   
@@ -118,21 +119,24 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     isLoggingOut.value = true
-    authErrorMessage.value = ''
+    toastAuthErrorMessage.value = ''
     signOut(auth)
       .then(() => {
         router.push('/login')
       }).catch(err => {
+        toastAuthErrorMessage.value = 'Error logging out'
         console.log('Error logging out', err)
       }).finally(() => { isLoggingOut.value = false })
   }
 
   function changeDisplayName(name) {
+    toastAuthErrorMessage.value = ''
     updateProfile(auth.currentUser, {
       displayName: name,
     }).then(() => {
       setFirebaseUserFromCurrentUser()
     }).catch(err => {
+      toastAuthErrorMessage.value = `Error setting display name to ${name}`
       console.log('Error setting display name to', name, '-', err)
     })
   }
@@ -186,6 +190,7 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     firebaseUser,
     authErrorMessage,
+    toastAuthErrorMessage,
     isLoggedIn,
     authLoading,
     isLoggingOut,
