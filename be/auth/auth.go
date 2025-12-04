@@ -75,7 +75,7 @@ func RequireUserAccessToList(next http.Handler) http.Handler {
 		}
 
 		authUID := r.Context().Value(UserIDContextKey)
-		if authUID != list.OwnerID {
+		if authUID != list.OwnerUserID {
 			http.Error(w, "Not authorized", http.StatusUnauthorized)
 			return
 		}
@@ -101,7 +101,7 @@ func RequireStatusAccessToList(next http.Handler) http.Handler {
 		}
 
 		authUID := r.Context().Value(UserIDContextKey)
-		if authUID == list.OwnerID && !list.OwnerCanView {
+		if authUID == list.OwnerUserID && !list.OwnerCanView {
 			http.Error(w, "Not authorized", http.StatusUnauthorized)
 			return
 		}

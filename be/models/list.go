@@ -8,14 +8,14 @@ type List struct {
 	ID           int     `json:"id"`
 	GroupID      int     `json:"group_id"`
 	Name         string  `json:"name"`
-	OwnerID      string  `json:"owner_id"`
+	OwnerUserID  string  `json:"owner_user_id"`
 	OwnerCanView bool    `json:"owner_can_view"`
 	Items        []*Item `json:"items"`
 	Notes        []*Note `json:"notes"`
 }
 
 func GetLists(groupID int, userID string) ([]*List, error) {
-	rows, err := db.Database.Query("SELECT id, name, owner_id, owner_can_view FROM lists WHERE group_id = ?", groupID)
+	rows, err := db.Database.Query("SELECT id, name, owner_user_id, owner_can_view FROM lists WHERE group_id = ?", groupID)
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func GetLists(groupID int, userID string) ([]*List, error) {
 	var lists = make([]*List, 0)
 	for rows.Next() {
 		var list List
-		err = rows.Scan(&list.ID, &list.Name, &list.OwnerID, &list.OwnerCanView)
+		err = rows.Scan(&list.ID, &list.Name, &list.OwnerUserID, &list.OwnerCanView)
 		if err != nil {
 			return nil, err
 		}
@@ -45,8 +45,8 @@ func GetLists(groupID int, userID string) ([]*List, error) {
 
 func GetList(id int) (*List, error) {
 	var list List
-	row := db.Database.QueryRow("SELECT id, name, owner_id, owner_can_view FROM lists where id = ?", id)
-	err := row.Scan(&list.ID, &list.Name, &list.OwnerID, &list.OwnerCanView)
+	row := db.Database.QueryRow("SELECT id, name, owner_user_id, owner_can_view FROM lists where id = ?", id)
+	err := row.Scan(&list.ID, &list.Name, &list.OwnerUserID, &list.OwnerCanView)
 	if err != nil {
 		return nil, err
 	}
@@ -55,10 +55,10 @@ func GetList(id int) (*List, error) {
 
 func CreateList(groupID int, list *List) (int64, error) {
 	result, err := db.Database.Exec(
-		"INSERT INTO lists (group_id, name, owner_id, owner_can_view) VALUES (?, ?, ?, ?)",
+		"INSERT INTO lists (group_id, name, owner_user_id, owner_can_view) VALUES (?, ?, ?, ?)",
 		groupID,
 		list.Name,
-		list.OwnerID,
+		list.OwnerUserID,
 		list.OwnerCanView,
 	)
 
@@ -104,7 +104,7 @@ func DeleteList(listID int) error {
 
 func populateLists(lists []*List, userID string) error {
 	for _, list := range lists {
-		canViewStatus := (userID != list.OwnerID) || list.OwnerCanView
+		canViewStatus := (userID != list.OwnerUserID) || list.OwnerCanView
 		itemsForList, err := GetItemsForList(list.ID, canViewStatus)
 		if err != nil {
 			return err

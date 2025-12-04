@@ -2,7 +2,7 @@ CREATE TABLE lists (
 	id INT NOT NULL AUTO_INCREMENT,
     group_id INT,
     name VARCHAR(255),
-    owner_id VARCHAR(255),
+    owner_user_id VARCHAR(128),
     owner_can_view BOOL,
     PRIMARY KEY (id)
 );
@@ -22,7 +22,7 @@ CREATE TABLE notes (
 	id INT NOT NULL AUTO_INCREMENT,
     group_id INT,
 	list_id INT NOT NULL,
-    user_id VARCHAR(255) NOT NULL,
+    user_id VARCHAR(128) NOT NULL,
     user_name VARCHAR(255),
     text TEXT,
     PRIMARY KEY (id),
