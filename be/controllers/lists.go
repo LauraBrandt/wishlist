@@ -10,8 +10,9 @@ import (
 )
 
 func GetLists(w http.ResponseWriter, r *http.Request) {
+	groupID := r.Context().Value(auth.GroupIDContextKey).(int)
 	userID := fmt.Sprintf("%v", r.Context().Value(auth.UserIDContextKey))
-	lists, err := models.GetLists(userID)
+	lists, err := models.GetLists(groupID, userID)
 	if err != nil {
 		http.Error(w, "Error getting lists", http.StatusInternalServerError)
 		return
@@ -28,7 +29,9 @@ func CreateList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	listID, err := models.CreateList(list)
+	groupID := r.Context().Value(auth.GroupIDContextKey).(int)
+
+	listID, err := models.CreateList(groupID, list)
 	if err != nil {
 		http.Error(w, "Error creating list", http.StatusInternalServerError)
 	}

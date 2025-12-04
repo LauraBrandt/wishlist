@@ -6,6 +6,7 @@ import (
 
 type List struct {
 	ID           int     `json:"id"`
+	GroupID      int     `json:"group_id"`
 	Name         string  `json:"name"`
 	OwnerID      string  `json:"owner_id"`
 	OwnerCanView bool    `json:"owner_can_view"`
@@ -13,8 +14,8 @@ type List struct {
 	Notes        []*Note `json:"notes"`
 }
 
-func GetLists(userID string) ([]*List, error) {
-	rows, err := db.Database.Query("SELECT id, name, owner_id, owner_can_view FROM lists")
+func GetLists(groupID int, userID string) ([]*List, error) {
+	rows, err := db.Database.Query("SELECT id, name, owner_id, owner_can_view FROM lists WHERE group_id = ?", groupID)
 	if err != nil {
 		return nil, err
 	}
@@ -52,9 +53,10 @@ func GetList(id int) (*List, error) {
 	return &list, nil
 }
 
-func CreateList(list *List) (int64, error) {
+func CreateList(groupID int, list *List) (int64, error) {
 	result, err := db.Database.Exec(
-		"INSERT INTO lists (name, owner_id, owner_can_view) VALUES (?, ?, ?)",
+		"INSERT INTO lists (group_id, name, owner_id, owner_can_view) VALUES (?, ?, ?, ?)",
+		groupID,
 		list.Name,
 		list.OwnerID,
 		list.OwnerCanView,

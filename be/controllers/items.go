@@ -3,6 +3,7 @@ package controllers
 import (
 	"net/http"
 
+	"wishlist/auth"
 	"wishlist/models"
 	"wishlist/utils"
 )
@@ -21,7 +22,9 @@ func CreateItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	numItemsInserted, err := models.CreateItems(listID, *items)
+	groupID := r.Context().Value(auth.GroupIDContextKey).(int)
+
+	numItemsInserted, err := models.CreateItems(groupID, listID, *items)
 	if err != nil {
 		http.Error(w, "Error creating items", http.StatusInternalServerError)
 	}

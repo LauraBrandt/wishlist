@@ -7,6 +7,7 @@ import (
 
 type Item struct {
 	ID          int    `json:"id"`
+	GroupID     int    `json:"group_id"`
 	ListID      int    `json:"list_id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
@@ -45,13 +46,13 @@ func GetItemsForList(listID int, canViewIsBought bool) ([]*Item, error) {
 	return items, nil
 }
 
-func CreateItems(listID int, items []Item) (int64, error) {
-	sqlStr := "INSERT INTO items(list_id, name, description, is_bought) VALUES "
+func CreateItems(groupID int, listID int, items []Item) (int64, error) {
+	sqlStr := "INSERT INTO items(group_id, list_id, name, description, is_bought) VALUES "
 	vals := []interface{}{}
 
 	for _, item := range items {
-		sqlStr += "(?, ?, ?, ?),"
-		vals = append(vals, listID, item.Name, item.Description, false)
+		sqlStr += "(?, ?, ?, ?, ?),"
+		vals = append(vals, groupID, listID, item.Name, item.Description, false)
 	}
 	sqlStr = strings.TrimSuffix(sqlStr, ",")
 

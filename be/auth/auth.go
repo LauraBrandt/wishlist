@@ -18,6 +18,7 @@ type contextKey int
 const (
 	UserIDContextKey   contextKey = iota
 	UserNameContextKey contextKey = iota
+	GroupIDContextKey  contextKey = iota
 	ListContextKey     contextKey = iota
 	NoteContextKey     contextKey = iota
 )
@@ -45,8 +46,15 @@ func RequireUser(next http.Handler) http.Handler {
 			return
 		}
 
+		groupID, err := models.GetGroupIDForUser(authToken.UID)
+		if err != nil {
+			http.Error(w, "Not authorized", http.StatusUnauthorized)
+			return
+		}
+
 		r = r.WithContext(context.WithValue(r.Context(), UserIDContextKey, authToken.UID))
 		r = r.WithContext(context.WithValue(r.Context(), UserNameContextKey, authToken.Claims["name"]))
+		r = r.WithContext(context.WithValue(r.Context(), GroupIDContextKey, groupID))
 
 		next.ServeHTTP(w, r)
 	})

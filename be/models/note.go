@@ -4,6 +4,7 @@ import "wishlist/db"
 
 type Note struct {
 	ID       int    `json:"id"`
+	GroupID  int    `json:"group_id"`
 	ListID   int    `json:"list_id"`
 	UserID   string `json:"user_id"`
 	UserName string `json:"user_name"`
@@ -45,9 +46,10 @@ func GetNotesForList(listID int) ([]*Note, error) {
 	return notes, nil
 }
 
-func CreateNote(listID int, note *Note, userID string, userName string) (int64, error) {
+func CreateNote(groupID int, listID int, note *Note, userID string, userName string) (int64, error) {
 	result, err := db.Database.Exec(
-		"INSERT INTO notes (list_id, user_id, user_name, text) VALUES (?, ?, ?, ?)",
+		"INSERT INTO notes (group_id, list_id, user_id, user_name, text) VALUES (?, ?, ?, ?, ?)",
+		groupID,
 		listID,
 		userID,
 		userName,

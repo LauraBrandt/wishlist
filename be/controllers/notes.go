@@ -25,8 +25,9 @@ func CreateNote(w http.ResponseWriter, r *http.Request) {
 
 	userID := fmt.Sprintf("%v", r.Context().Value(auth.UserIDContextKey))
 	userName := fmt.Sprintf("%v", r.Context().Value(auth.UserNameContextKey))
+	groupID := r.Context().Value(auth.GroupIDContextKey).(int)
 
-	noteID, err := models.CreateNote(listID, note, userID, userName)
+	noteID, err := models.CreateNote(groupID, listID, note, userID, userName)
 	if err != nil {
 		http.Error(w, "Error creating note", http.StatusInternalServerError)
 	}
