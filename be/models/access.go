@@ -8,8 +8,8 @@ type Access struct {
 	UserID  string `json:"user_id"`
 }
 
-func GetGroupIDForUser(userID string) (int64, error) {
-	var groupID int64
+func GetGroupIDForUser(userID string) (int, error) {
+	var groupID int
 	row := db.Database.QueryRow("SELECT group_id FROM access where user_id = ?", userID)
 	err := row.Scan(&groupID)
 	if err != nil {
