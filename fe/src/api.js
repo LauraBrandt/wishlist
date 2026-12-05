@@ -1,8 +1,8 @@
 import axios from 'axios'
 import { useAuthStore } from './stores/auth'
 
-const beURL = import.meta.env.API_URL
-if (!beURL) throw new Error('API_URL is required')
+const beURL = import.meta.env.VITE_API_URL
+if (!beURL) throw new Error('VITE_API_URL is required')
 
 const authStore = useAuthStore()
 const { getAuthHeader } = authStore
