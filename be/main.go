@@ -19,7 +19,7 @@ const SERVER_PORT string = ":3001"
 func main() {
 	err := godotenv.Load(".env")
 	if err != nil {
-		log.Fatalf("Error loading the .env file.")
+		log.Println("No .env file found, using system environment variables")
 	}
 
 	err = db.InitDB()
