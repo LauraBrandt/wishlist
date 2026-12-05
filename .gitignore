@@ -14,8 +14,6 @@ dist-ssr
 coverage
 *.local
 config.js
-firebase.json
-firebase-credentials.json
 app.yaml
 .env
 
