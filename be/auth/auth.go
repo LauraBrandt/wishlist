@@ -2,7 +2,11 @@ package auth
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"net/http"
+	"os"
+	"strings"
 	"wishlist/models"
 	"wishlist/utils"
 
@@ -24,7 +28,31 @@ const (
 )
 
 func InitAuth() error {
-	app, err := firebase.NewApp(context.Background(), nil, option.WithCredentialsFile("firebase_keys.json"))
+	credentials := map[string]string{
+		"type":                        os.Getenv("FIREBASE_TYPE"),
+		"project_id":                  os.Getenv("FIREBASE_PROJECT_ID"),
+		"private_key_id":              os.Getenv("FIREBASE_PRIVATE_KEY_ID"),
+		"private_key":                 strings.ReplaceAll(os.Getenv("FIREBASE_PRIVATE_KEY"), `\n`, "\n"),
+		"client_email":                os.Getenv("FIREBASE_CLIENT_EMAIL"),
+		"client_id":                   os.Getenv("FIREBASE_CLIENT_ID"),
+		"auth_uri":                    os.Getenv("FIREBASE_AUTH_URI"),
+		"token_uri":                   os.Getenv("FIREBASE_TOKEN_URI"),
+		"auth_provider_x509_cert_url": os.Getenv("FIREBASE_AUTH_PROVIDER_X509_CERT_URL"),
+		"client_x509_cert_url":        os.Getenv("FIREBASE_CLIENT_X509_CERT_URL"),
+		"universe_domain":             os.Getenv("FIREBASE_UNIVERSE_DOMAIN"),
+	}
+	for _, field := range []string{"type", "project_id", "private_key", "client_email", "token_uri"} {
+		if credentials[field] == "" {
+			return fmt.Errorf("missing Firebase credential %q", field)
+		}
+	}
+
+	credentialsJSON, err := json.Marshal(credentials)
+	if err != nil {
+		return fmt.Errorf("marshal Firebase credentials: %w", err)
+	}
+
+	app, err := firebase.NewApp(context.Background(), nil, option.WithCredentialsJSON(credentialsJSON))
 	if err != nil {
 		return err
 	}
